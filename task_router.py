@@ -1,7 +1,6 @@
-
 """
-MeshWeaver - Week 3 Day 3
-Task Router - Lowest CPU Load Node Selection
+MeshWeaver - Week 3 Day 4
+Task Router - Offline Node Handling
 Team Member: Hemali Kachhad
 """
 
@@ -17,11 +16,41 @@ class TaskRouter:
             self.routing_table = routing_table
 
         self.cpu_loads = {}
+        self.node_status = {}
 
         print("Task Router initialized successfully.")
 
     def get_registered_nodes(self):
         return self.routing_table.get_all_nodes()
+
+    def get_node_status(self, node_id):
+        node = self.routing_table.get_node(node_id)
+
+        if node is None:
+            return None
+
+        return self.node_status.get(node_id, True)
+
+    def set_node_status(self, node_id, is_online):
+
+        if not isinstance(is_online, bool):
+            print("Invalid status. Use True or False.")
+            return False
+
+        node = self.routing_table.get_node(node_id)
+
+        if node is None:
+            print("Node not found in routing table.")
+            return False
+
+        self.node_status[node_id] = is_online
+
+        if is_online:
+            print("Node is now ONLINE:", node_id)
+        else:
+            print("Node is now OFFLINE:", node_id)
+
+        return True
 
     def update_cpu_load(self, node_id, cpu_load):
 
@@ -41,6 +70,10 @@ class TaskRouter:
             print("Node not found in routing table.")
             return False
 
+        if not self.get_node_status(node_id):
+            print("Cannot update CPU load. Node is OFFLINE.")
+            return False
+
         self.cpu_loads[node_id] = cpu_load
 
         print("CPU load updated successfully.")
@@ -50,7 +83,8 @@ class TaskRouter:
         return self.cpu_loads.get(node_id)
 
     def display_cpu_loads(self):
-        print("\n========== CPU LOAD STATUS ==========")
+
+        print("\n========== NODE STATUS ==========")
 
         nodes = self.get_registered_nodes()
 
@@ -58,44 +92,60 @@ class TaskRouter:
             print("No nodes registered.")
         else:
             for node in nodes:
+
                 node_id = node["node_id"]
                 cpu_load = self.get_cpu_load(node_id)
+                status = self.get_node_status(node_id)
 
                 print("Node ID:", node_id)
+
+                if status:
+                    print("Status: ONLINE")
+                else:
+                    print("Status: OFFLINE")
 
                 if cpu_load is None:
                     print("CPU Load: Not available")
                 else:
                     print("CPU Load:", str(cpu_load) + "%")
 
-                print("-----------------------------------")
+                print("--------------------------------")
 
-        print("====================================")
+        print("===============================")
 
     def select_lowest_cpu_node(self):
 
         nodes = self.get_registered_nodes()
-
         available_nodes = []
 
         for node in nodes:
+
             node_id = node["node_id"]
             cpu_load = self.get_cpu_load(node_id)
+            status = self.get_node_status(node_id)
 
-            if cpu_load is not None:
-                available_nodes.append((node, cpu_load))
+            # Ignore offline nodes
+            if not status:
+                continue
+
+            # Ignore nodes without CPU information
+            if cpu_load is None:
+                continue
+
+            available_nodes.append((node, cpu_load))
 
         if not available_nodes:
-            print("No nodes with CPU load information available.")
+            print("\nNo online nodes available for task routing.")
             return None
 
         selected_node, lowest_cpu = min(
             available_nodes,
             key=lambda item: item[1]
-            )
+        )
 
         print("\n========== NODE SELECTION ==========")
         print("Selected Node:", selected_node["node_id"])
+        print("Status: ONLINE")
         print("CPU Load:", str(lowest_cpu) + "%")
         print("==================================")
 
@@ -134,6 +184,11 @@ if __name__ == "__main__":
     router.update_cpu_load("node002", 25)
     router.update_cpu_load("node003", 60)
 
+    # Mark node003 as offline
+    router.set_node_status("node003", False)
+
+    # Display node status and CPU loads
     router.display_cpu_loads()
 
+    # Select the lowest CPU load among online nodes
     router.select_lowest_cpu_node()
