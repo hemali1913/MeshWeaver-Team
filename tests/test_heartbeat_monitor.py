@@ -1,8 +1,8 @@
 """
 Week 3 tests for MeshWeaver heartbeat monitoring.
 """
-
 import asyncio
+import json
 import socket
 import unittest
 
@@ -85,6 +85,57 @@ class TestHeartbeatMonitor(unittest.IsolatedAsyncioTestCase):
 
         self.assertFalse(peer["available"])
         self.assertEqual(peer["missed_heartbeats"], 3)
+
+    async def test_unsuccessful_pong_increases_missed_heartbeats(self):
+        class FailedPeer(asyncio.DatagramProtocol):
+
+            def connection_made(self, transport):
+                self.transport = transport
+
+            def datagram_received(self, data, addr):
+                response = {
+                    "type": "PONG",
+                    "node_id": "test-peer",
+                    "status": "error",
+                    "message": "Peer is unavailable"
+                }
+
+                self.transport.sendto(
+                    json.dumps(response).encode("utf-8"),
+                    addr
+                )
+
+        loop = asyncio.get_running_loop()
+
+        failed_transport, _ = await loop.create_datagram_endpoint(
+            FailedPeer,
+            local_addr=("127.0.0.1", 0)
+        )
+
+        failed_port = failed_transport.get_extra_info("sockname")[1]
+
+        peer = {
+            "node_id": "test-peer",
+            "host": "127.0.0.1",
+            "port": failed_port,
+            "last_seen": 0.0,
+            "available": True,
+            "missed_heartbeats": 0
+        }
+
+        try:
+            for attempt in range(3):
+                result = await check_peer(peer, timeout=1)
+                self.assertFalse(result)
+
+                if attempt < 2:
+                    self.assertTrue(peer["available"])
+
+            self.assertFalse(peer["available"])
+            self.assertEqual(peer["missed_heartbeats"], 3)
+
+        finally:
+            failed_transport.close()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""
+﻿"""
 MeshWeaver - Week 3 Heartbeat Monitor
 Checks peer availability using UDP PING/PONG messages.
 """
@@ -74,6 +74,12 @@ async def check_peer(peer, timeout=3):
             peer["missed_heartbeats"] = 0
             return True
 
+        missed = peer.get("missed_heartbeats", 0) + 1
+        peer["missed_heartbeats"] = missed
+
+        if missed >= 3:
+            peer["available"] = False
+
         return False
 
     except (asyncio.TimeoutError, OSError, ValueError):
@@ -88,3 +94,4 @@ async def check_peer(peer, timeout=3):
     finally:
         if transport is not None:
             transport.close()
+
