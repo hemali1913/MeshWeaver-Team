@@ -26,14 +26,20 @@ TEST_CASES = [
     {
         "id": "TEST-03",
         "scenario": "Node failure handling",
-        "expected": "System detects an unavailable node",
-        "status": "PENDING"
+        "expected": "System detects an unavailable node after missed heartbeats",
+        "status": "READY FOR INTEGRATION"
     },
     {
         "id": "TEST-04",
         "scenario": "Task rerouting",
         "expected": "Task is rerouted to another available node",
         "status": "PENDING"
+    },
+    {
+        "id": "TEST-05",
+        "scenario": "Heartbeat failure detection",
+        "expected": "After 3 unsuccessful heartbeat attempts, the peer is marked unavailable",
+        "status": "READY FOR INTEGRATION"
     }
 ]
 
