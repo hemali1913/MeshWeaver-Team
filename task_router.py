@@ -1,6 +1,6 @@
 """
-MeshWeaver - Week 3 Day 4
-Task Router - Offline Node Handling
+MeshWeaver - Week 3 Day 5
+Task Router - Offline Node Handling & Task Assignment
 Team Member: Hemali Kachhad
 """
 
@@ -17,6 +17,7 @@ class TaskRouter:
 
         self.cpu_loads = {}
         self.node_status = {}
+        self.task_assignments = {}
 
         print("Task Router initialized successfully.")
 
@@ -151,6 +152,62 @@ class TaskRouter:
 
         return selected_node
 
+    # Week 3 Day 5: Task Assignment
+    def assign_task(self, task_id):
+
+        # Validate task ID
+        if not isinstance(task_id, str) or not task_id.strip():
+            print("Invalid task ID.")
+            return False
+
+        task_id = task_id.strip()
+
+        # Prevent duplicate task assignments
+        if task_id in self.task_assignments:
+            print("Task is already assigned:", task_id)
+            return False
+
+        # Select the lowest CPU online node
+        selected_node = self.select_lowest_cpu_node()
+
+        if selected_node is None:
+            print("Task assignment failed:", task_id)
+            print("No available online node.")
+            return False
+
+        node_id = selected_node["node_id"]
+
+        # Record assignment
+        self.task_assignments[task_id] = node_id
+
+        print("\n========== TASK ASSIGNMENT ==========")
+        print("Task ID:", task_id)
+        print("Assigned Node:", node_id)
+        print("Assignment Status: SUCCESS")
+        print("===================================")
+
+        return True
+
+    # Get the node assigned to a task
+    def get_task_assignment(self, task_id):
+
+        return self.task_assignments.get(task_id)
+
+    # Display all recorded assignments
+    def display_task_assignments(self):
+
+        print("\n========== TASK ASSIGNMENTS ==========")
+
+        if not self.task_assignments:
+            print("No tasks assigned.")
+        else:
+            for task_id, node_id in self.task_assignments.items():
+                print("Task ID:", task_id)
+                print("Assigned Node:", node_id)
+                print("-----------------------------------")
+
+        print("====================================")
+
 
 if __name__ == "__main__":
 
@@ -187,8 +244,25 @@ if __name__ == "__main__":
     # Mark node003 as offline
     router.set_node_status("node003", False)
 
-    # Display node status and CPU loads
+    # Display node status
     router.display_cpu_loads()
 
-    # Select the lowest CPU load among online nodes
+    # Test lowest CPU node selection
     router.select_lowest_cpu_node()
+
+    # Week 3 Day 5: Task assignment tests
+    print("\n===== DAY 5 TASK ASSIGNMENT TEST =====")
+
+    router.assign_task("task-001")
+
+    # Mark selected node offline to test reassignment
+    router.set_node_status("node002", False)
+
+    # The next task should go to the next available online node
+    router.assign_task("task-002")
+
+    # Test duplicate assignment
+    router.assign_task("task-001")
+
+    # Display recorded assignments
+    router.display_task_assignments()
