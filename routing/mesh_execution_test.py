@@ -2,7 +2,8 @@
 Week 3 - Mesh Execution Test
 
 Purpose:
-    Prepare test scenarios for MeshWeaver task execution.
+    Prepare test scenarios for MeshWeaver task execution,
+    task assignment, heartbeat monitoring, and rerouting.
 
 This file is for testing and auditing only.
 The actual task router, heartbeat monitor, and rerouting
@@ -40,6 +41,18 @@ TEST_CASES = [
         "scenario": "Heartbeat failure detection",
         "expected": "After 3 unsuccessful heartbeat attempts, the peer is marked unavailable",
         "status": "READY FOR INTEGRATION"
+    },
+    {
+        "id": "TEST-06",
+        "scenario": "CPU-based task assignment",
+        "expected": "Task is assigned to the available node with the lowest CPU load",
+        "status": "READY FOR INTEGRATION"
+    },
+    {
+        "id": "TEST-07",
+        "scenario": "Task assignment verification",
+        "expected": "Assigned task is recorded and can be verified using its task ID",
+        "status": "READY FOR INTEGRATION"
     }
 ]
 
@@ -50,7 +63,7 @@ def test_task_execution():
     through the MeshWeaver system.
     """
     print("TEST 1: Basic task execution")
-    print("Status: PENDING - waiting for task router implementation")
+    print("Status: PENDING - waiting for task router integration")
 
 
 def test_task_result():
@@ -59,7 +72,7 @@ def test_task_result():
     the expected result.
     """
     print("TEST 2: Task result verification")
-    print("Status: PENDING - waiting for task execution implementation")
+    print("Status: PENDING - waiting for task execution integration")
 
 
 def test_node_failure():
@@ -67,7 +80,7 @@ def test_node_failure():
     Test the system behavior when a node becomes unavailable.
     """
     print("TEST 3: Node failure handling")
-    print("Status: PENDING - waiting for heartbeat implementation")
+    print("Status: READY FOR INTEGRATION - heartbeat implementation available")
 
 
 def test_task_rerouting():
@@ -76,7 +89,34 @@ def test_task_rerouting():
     the selected node becomes unavailable.
     """
     print("TEST 4: Task rerouting")
-    print("Status: PENDING - waiting for rerouting implementation")
+    print("Status: PENDING - waiting for rerouting integration")
+
+
+def test_heartbeat_failure():
+    """
+    Test whether repeated unsuccessful heartbeats
+    cause a peer to become unavailable.
+    """
+    print("TEST 5: Heartbeat failure detection")
+    print("Status: READY FOR INTEGRATION - heartbeat test available")
+
+
+def test_cpu_based_assignment():
+    """
+    Test whether the task router selects
+    the available node with the lowest CPU load.
+    """
+    print("TEST 6: CPU-based task assignment")
+    print("Status: READY FOR INTEGRATION - task router implementation available")
+
+
+def test_task_assignment_verification():
+    """
+    Test whether a task assignment can be
+    retrieved and verified using its task ID.
+    """
+    print("TEST 7: Task assignment verification")
+    print("Status: READY FOR INTEGRATION - task router implementation available")
 
 
 def display_test_case_checklist():
@@ -99,9 +139,12 @@ if __name__ == "__main__":
     test_task_result()
     test_node_failure()
     test_task_rerouting()
+    test_heartbeat_failure()
+    test_cpu_based_assignment()
+    test_task_assignment_verification()
 
     display_test_case_checklist()
 
     print("\n========== AUDIT STATUS ==========")
-    print("Test scenarios prepared.")
-    print("Integration testing will be completed when implementations are available.")
+    print("Week 3 test scenarios prepared.")
+    print("Task assignment and heartbeat integration tests are ready.")
