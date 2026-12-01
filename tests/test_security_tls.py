@@ -7,6 +7,7 @@ from security.security_tls import (
     create_client_context,
     create_server_context,
     open_tls_connection,
+    start_tls_server,
 )
 
 
@@ -116,6 +117,101 @@ class TestSecurityTLS(unittest.TestCase):
             )
 
         asyncio.run(check_connection())
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+
+class TestStartTLSServer(unittest.IsolatedAsyncioTestCase):
+
+    @patch("security.security_tls.asyncio.start_server")
+    @patch("security.security_tls.create_server_context")
+    async def test_starts_server_with_tls_context(
+        self, mock_context, mock_start_server
+    ):
+        context = MagicMock()
+        server = MagicMock()
+        callback = MagicMock()
+
+        mock_context.return_value = context
+        mock_start_server.return_value = server
+
+        result = await start_tls_server(
+            callback,
+            "127.0.0.1",
+            5000,
+            "server.crt",
+            "server.key"
+        )
+
+        self.assertIs(result, server)
+        mock_context.assert_called_once_with(
+            certfile="server.crt",
+            keyfile="server.key",
+            cafile=None,
+            require_client_cert=False
+        )
+        mock_start_server.assert_awaited_once_with(
+            callback,
+            "127.0.0.1",
+            5000,
+            ssl=context
+        )
+
+    async def test_rejects_invalid_host_and_port(self):
+        callback = MagicMock()
+
+        with self.assertRaises(ValueError):
+            await start_tls_server(
+                callback, "", 5000, "server.crt", "server.key"
+            )
+
+        with self.assertRaises(ValueError):
+            await start_tls_server(
+                callback, "localhost", 0, "server.crt", "server.key"
+            )
+
+        with self.assertRaises(ValueError):
+            await start_tls_server(
+                callback, "localhost", 65536, "server.crt", "server.key"
+            )
+
+    async def test_rejects_invalid_callback(self):
+        with self.assertRaises(ValueError):
+            await start_tls_server(
+                None, "localhost", 5000, "server.crt", "server.key"
+            )
+
+    @patch("security.security_tls.asyncio.start_server")
+    @patch("security.security_tls.create_server_context")
+    async def test_passes_additional_server_options(
+        self, mock_context, mock_start_server
+    ):
+        context = MagicMock()
+        mock_context.return_value = context
+        mock_start_server.return_value = MagicMock()
+
+        callback = MagicMock()
+
+        await start_tls_server(
+            callback,
+            "127.0.0.1",
+            5000,
+            "server.crt",
+            "server.key",
+            limit=4096
+        )
+
+        mock_start_server.assert_awaited_once_with(
+            callback,
+            "127.0.0.1",
+            5000,
+            ssl=context,
+            limit=4096
+        )
+
 
 
 if __name__ == "__main__":

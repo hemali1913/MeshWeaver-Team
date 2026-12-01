@@ -70,3 +70,39 @@ async def open_tls_connection(
         ssl=context,
         server_hostname=server_hostname or host
     )
+
+
+async def start_tls_server(
+    client_connected_cb,
+    host,
+    port,
+    certfile,
+    keyfile,
+    cafile=None,
+    require_client_cert=False,
+    **kwargs
+):
+    """Start a TCP server protected by TLS."""
+    if not host:
+        raise ValueError("Server host is required.")
+
+    if not 1 <= port <= 65535:
+        raise ValueError("Port must be between 1 and 65535.")
+
+    if not callable(client_connected_cb):
+        raise ValueError("A valid client callback is required.")
+
+    context = create_server_context(
+        certfile=certfile,
+        keyfile=keyfile,
+        cafile=cafile,
+        require_client_cert=require_client_cert
+    )
+
+    return await asyncio.start_server(
+        client_connected_cb,
+        host,
+        port,
+        ssl=context,
+        **kwargs
+    )
