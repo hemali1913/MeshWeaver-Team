@@ -21,6 +21,7 @@ class ClusterFailoverOrchestrator:
         self.peer_queues = {
             node_id: TaskQueueManager(worker_id=f"{node_id}_queue")
         }
+        self.failover_events = []
 
     def register_worker_node(self, peer_id, host, port):
         """Registers a peer in gossip telemetry and initializes its local task queue."""
@@ -60,7 +61,6 @@ class ClusterFailoverOrchestrator:
             if peer_id not in stale_peers and peer_id != failed_peer_id
         }
 
-        # Include local node as fallback if registered in peer_queues
         if self.node_id != failed_peer_id:
             healthy_peers[self.node_id] = {"host": self.gossip.host, "port": self.gossip.port}
 
@@ -77,8 +77,43 @@ class ClusterFailoverOrchestrator:
 
         fn, unpacked_args, unpacked_kwargs = deserialize_task(payload)
         task_id = self.peer_queues[target_peer].enqueue_task(fn, args=unpacked_args, kwargs=unpacked_kwargs)
+
+        self.failover_events.append({
+            "timestamp": time.time(),
+            "failed_peer": failed_peer_id,
+            "target_peer": target_peer,
+            "task_id": task_id,
+        })
         logging.info(f"[{self.node_id}] Enqueued rerouted task '{task_id}' onto '{target_peer}'")
         return target_peer, task_id
+
+    def retry_failed_across_cluster(self):
+        """Triggers retry_failed_task across all registered peer queues and returns total re-queued."""
+        requeued_total = 0
+        for peer_id, qm in self.peer_queues.items():
+            failed_ids = qm.list_tasks_by_status("FAILED")
+            for tid in failed_ids:
+                if qm.retry_failed_task(tid):
+                    requeued_total += 1
+                    logging.info(f"[{self.node_id}] Re-queued failed task '{tid}' on '{peer_id}'")
+        return requeued_total
+
+    def get_cluster_metrics(self):
+        """Aggregates task counts by status across all queues plus failover and peer stats."""
+        summary = {"QUEUED": 0, "RUNNING": 0, "COMPLETED": 0, "FAILED": 0}
+        for qm in self.peer_queues.values():
+            for status in summary:
+                summary[status] += len(qm.list_tasks_by_status(status))
+
+        stale_peers = self.detect_stale_peers()
+        return {
+            "node_id": self.node_id,
+            "registered_queues": list(self.peer_queues.keys()),
+            "stale_peers": stale_peers,
+            "failover_count": len(self.failover_events),
+            "reroute_count": len(self.router.reroute_history),
+            "task_counts": summary,
+        }
 
 
 if __name__ == "__main__":
@@ -89,7 +124,6 @@ if __name__ == "__main__":
     orchestrator.register_worker_node("node_beta", "127.0.0.1", 8001)
     orchestrator.register_worker_node("node_gamma", "127.0.0.1", 8002)
 
-    # Simulate node_beta going stale
     orchestrator.mark_peer_stale("node_beta", age_seconds=15.0)
 
     try:
@@ -98,5 +132,6 @@ if __name__ == "__main__":
         )
         result = orchestrator.peer_queues[chosen_peer].process_next_task(timeout=0.5)
         print(f"Failover succeeded -> Peer: {chosen_peer}, Task ID: {tid}, Result: {result}")
+        print("Cluster Metrics:", orchestrator.get_cluster_metrics())
     except TaskRoutingError as err:
         print("Failover failed:", err)
