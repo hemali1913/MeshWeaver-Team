@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import ssl
 import unittest
 from unittest.mock import MagicMock, patch
@@ -119,8 +119,6 @@ class TestSecurityTLS(unittest.TestCase):
         asyncio.run(check_connection())
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 
@@ -212,6 +210,49 @@ class TestStartTLSServer(unittest.IsolatedAsyncioTestCase):
             limit=4096
         )
 
+
+
+
+class TestTLSFailureHandling(unittest.IsolatedAsyncioTestCase):
+
+    async def test_connection_uses_custom_server_hostname(self):
+        context = MagicMock()
+
+        with patch("security.security_tls.create_client_context", return_value=context), \
+             patch("security.security_tls.asyncio.open_connection") as mock_connect:
+            mock_connect.return_value = ("reader", "writer")
+
+            await open_tls_connection(
+                "127.0.0.1", 5000, "ca.pem",
+                server_hostname="meshweaver.local"
+            )
+
+            mock_connect.assert_awaited_once_with(
+                "127.0.0.1", 5000,
+                ssl=context,
+                server_hostname="meshweaver.local"
+            )
+
+    async def test_connection_propagates_tls_failure(self):
+        with patch("security.security_tls.create_client_context"), \
+             patch(
+                 "security.security_tls.asyncio.open_connection",
+                 side_effect=ssl.SSLError("Certificate verification failed")
+             ):
+            with self.assertRaises(ssl.SSLError):
+                await open_tls_connection("localhost", 5000, "ca.pem")
+
+    async def test_server_propagates_startup_failure(self):
+        with patch("security.security_tls.create_server_context"), \
+             patch(
+                 "security.security_tls.asyncio.start_server",
+                 side_effect=OSError("Address already in use")
+             ):
+            with self.assertRaises(OSError):
+                await start_tls_server(
+                    MagicMock(), "127.0.0.1", 5000,
+                    "server.crt", "server.key"
+                )
 
 
 if __name__ == "__main__":
