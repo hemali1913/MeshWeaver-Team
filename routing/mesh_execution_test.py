@@ -1,13 +1,13 @@
 """
-Week 3 - Mesh Execution Test
+Week 3 - Mesh Execution Audit
 
 Purpose:
-    Prepare test scenarios for MeshWeaver task execution,
-    task assignment, heartbeat monitoring, and rerouting.
+    Test and audit MeshWeaver task assignment behavior.
 
-This file is for testing and auditing only.
-The actual task router, heartbeat monitor, and rerouting
-implementation will be provided by other team members.
+This file contains testing code only.
+It does not implement the TaskRouter or RoutingTable.
+The actual implementation will be integrated from the
+responsible team members.
 """
 
 
@@ -62,7 +62,7 @@ def test_task_execution():
     Test whether a simple task can be executed
     through the MeshWeaver system.
     """
-    print("TEST 1: Basic task execution")
+    print("\nTEST 1: Basic task execution")
     print("Status: PENDING - waiting for task router integration")
 
 
@@ -71,7 +71,7 @@ def test_task_result():
     Test whether the executed task returns
     the expected result.
     """
-    print("TEST 2: Task result verification")
+    print("\nTEST 2: Task result verification")
     print("Status: PENDING - waiting for task execution integration")
 
 
@@ -79,7 +79,7 @@ def test_node_failure():
     """
     Test the system behavior when a node becomes unavailable.
     """
-    print("TEST 3: Node failure handling")
+    print("\nTEST 3: Node failure handling")
     print("Status: READY FOR INTEGRATION - heartbeat implementation available")
 
 
@@ -88,7 +88,7 @@ def test_task_rerouting():
     Test whether a task can be rerouted when
     the selected node becomes unavailable.
     """
-    print("TEST 4: Task rerouting")
+    print("\nTEST 4: Task rerouting")
     print("Status: PENDING - waiting for rerouting integration")
 
 
@@ -97,26 +97,44 @@ def test_heartbeat_failure():
     Test whether repeated unsuccessful heartbeats
     cause a peer to become unavailable.
     """
-    print("TEST 5: Heartbeat failure detection")
+    print("\nTEST 5: Heartbeat failure detection")
     print("Status: READY FOR INTEGRATION - heartbeat test available")
 
 
 def test_cpu_based_assignment():
     """
-    Test whether the task router selects
-    the available node with the lowest CPU load.
+    Check whether the TaskRouter implementation is available
+    for CPU-based task assignment integration testing.
     """
-    print("TEST 6: CPU-based task assignment")
-    print("Status: READY FOR INTEGRATION - task router implementation available")
+    print("\nTEST 6: CPU-based task assignment")
+
+    try:
+        from task_router import TaskRouter
+        print("PASS: TaskRouter implementation is available")
+        return True
+
+    except ImportError as error:
+        print("PENDING: TaskRouter integration is not available")
+        print(f"Reason: {error}")
+        return False
 
 
 def test_task_assignment_verification():
     """
-    Test whether a task assignment can be
-    retrieved and verified using its task ID.
+    Check whether the TaskRouter implementation is available
+    for task assignment verification integration testing.
     """
-    print("TEST 7: Task assignment verification")
-    print("Status: READY FOR INTEGRATION - task router implementation available")
+    print("\nTEST 7: Task assignment verification")
+
+    try:
+        from task_router import TaskRouter
+        print("PASS: TaskRouter implementation is available")
+        return True
+
+    except ImportError as error:
+        print("PENDING: Task assignment integration is not available")
+        print(f"Reason: {error}")
+        return False
 
 
 def display_test_case_checklist():
@@ -140,11 +158,12 @@ if __name__ == "__main__":
     test_node_failure()
     test_task_rerouting()
     test_heartbeat_failure()
+
     test_cpu_based_assignment()
     test_task_assignment_verification()
 
     display_test_case_checklist()
 
     print("\n========== AUDIT STATUS ==========")
-    print("Week 3 test scenarios prepared.")
-    print("Task assignment and heartbeat integration tests are ready.")
+    print("Week 3 task assignment audit prepared.")
+    print("TaskRouter integration is checked without duplicating implementation.")
