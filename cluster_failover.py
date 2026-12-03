@@ -115,6 +115,49 @@ class ClusterFailoverOrchestrator:
             "task_counts": summary,
         }
 
+    def drain_peer_queue(self, peer_id, timeout=2.0):
+        """
+        Processes remaining queued tasks on a specific peer queue up to timeout
+        and returns the number of tasks drained.
+        """
+        qm = self.peer_queues.get(peer_id)
+        if not qm:
+            logging.warning(f"[{self.node_id}] No queue found for peer '{peer_id}' to drain.")
+            return 0
+
+        drained_count = 0
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if qm._queue.empty():
+                break
+            try:
+                qm.process_next_task(timeout=0.1)
+                drained_count += 1
+            except Exception as exc:
+                logging.error(f"[{self.node_id}] Error draining task on '{peer_id}': {exc}")
+                drained_count += 1
+
+        logging.info(f"[{self.node_id}] Drained {drained_count} task(s) from '{peer_id}' queue.")
+        return drained_count
+
+    def shutdown_cluster(self, drain_timeout=2.0):
+        """
+        Drains pending tasks across registered queues, stops background workers,
+        and halts the gossip telemetry loop cleanly.
+        """
+        total_drained = 0
+        for peer_id, qm in self.peer_queues.items():
+            total_drained += self.drain_peer_queue(peer_id, timeout=drain_timeout)
+            qm.stop_workers()
+
+        if self.gossip.is_running:
+            self.gossip.stop_telemetry()
+
+        logging.info(
+            f"[{self.node_id}] Cluster shutdown complete. Total drained tasks: {total_drained}"
+        )
+        return total_drained
+
 
 if __name__ == "__main__":
     def compute_power(base, exp):
@@ -132,6 +175,16 @@ if __name__ == "__main__":
         )
         result = orchestrator.peer_queues[chosen_peer].process_next_task(timeout=0.5)
         print(f"Failover succeeded -> Peer: {chosen_peer}, Task ID: {tid}, Result: {result}")
+
+        # Enqueue an extra task on the chosen peer to verify queue draining on shutdown
+        extra_tid = orchestrator.peer_queues[chosen_peer].enqueue_task(
+            compute_power, args=(2, 5)
+        )
+        print("Queued extra task before shutdown:", extra_tid)
         print("Cluster Metrics:", orchestrator.get_cluster_metrics())
+
+        drained = orchestrator.shutdown_cluster(drain_timeout=1.0)
+        print("Drained tasks on shutdown:", drained)
+        print("Extra task status after drain:", orchestrator.peer_queues[chosen_peer].get_task_status(extra_tid))
     except TaskRoutingError as err:
         print("Failover failed:", err)
