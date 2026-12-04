@@ -1,4 +1,4 @@
-﻿"""TLS helpers for secure TCP communication in MeshWeaver.
+"""TLS helpers for secure TCP communication in MeshWeaver.
 
 TLS protects TCP streams. It does not secure the project's UDP datagrams.
 """
@@ -59,7 +59,11 @@ async def open_tls_connection(
     if not host:
         raise ValueError("Server host is required.")
 
-    if not 1 <= port <= 65535:
+    if (
+        isinstance(port, bool)
+        or not isinstance(port, int)
+        or not 1 <= port <= 65535
+    ):
         raise ValueError("Port must be between 1 and 65535.")
 
     context = create_client_context(cafile)
@@ -86,7 +90,11 @@ async def start_tls_server(
     if not host:
         raise ValueError("Server host is required.")
 
-    if not 1 <= port <= 65535:
+    if (
+        isinstance(port, bool)
+        or not isinstance(port, int)
+        or not 1 <= port <= 65535
+    ):
         raise ValueError("Port must be between 1 and 65535.")
 
     if not callable(client_connected_cb):
