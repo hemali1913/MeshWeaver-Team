@@ -130,13 +130,17 @@ MeshWeaver-Team/
 │   ├── test_security_tls.py
 │   ├── test_security_tls_certificates.py
 │   ├── test_security_tls_validation.py
-│   ├── test_task_queue.py
-│   ├── test_task_queue_retries.py
-│   ├── test_task_serializer.py
-│   ├── test_task_serializer_advanced.py
-│   ├── test_gossip_protocol.py
-│   ├── test_cluster_failover.py
-│   └── ...
+│   └── test_security_tls_validation.py
+├── test_cluster_failover.py
+├── test_cluster_shutdown.py
+├── test_gossip_protocol.py
+├── test_node_discovery.py
+├── test_reroute_integration.py
+├── test_routing_table.py
+├── test_task_queue.py
+├── test_task_queue_retries.py
+├── test_task_serializer.py
+├── test_task_serializer_advanced.py
 └── docs/
     ├── security_tls.md
     └── week1_server_documentation.md
