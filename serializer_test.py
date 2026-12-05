@@ -60,3 +60,22 @@ if (
     print("ALL TESTS PASSED")
 else:
     print("TEST FAILED")
+
+    # Additional Test 1: Keyword Arguments
+def multiply(a, b):
+    return a * b
+
+data = serialize_task(multiply, args=(4,), kwargs={"b": 5})
+fn, args, kwargs = deserialize_task(data)
+
+print("\nKeyword Arguments Test:", fn(*args, **kwargs) == 20)
+
+
+# Additional Test 2: No Arguments
+def say_hello():
+    return "Hello"
+
+data = serialize_task(say_hello)
+fn, args, kwargs = deserialize_task(data)
+
+print("No Arguments Test:", fn(*args, **kwargs) == "Hello")
