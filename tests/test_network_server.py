@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 
-from network.network_server import UDPServer
+from network.network_server import UDPServer, SERVER_NODE_ID
 
 
 class FakeTransport:
@@ -35,7 +35,8 @@ class UDPServerTests(unittest.TestCase):
         response = self.response()
         self.assertEqual(response["type"], "PONG")
         self.assertEqual(response["status"], "success")
-        self.assertEqual(response["node_id"], "meshweaver-server")
+        self.assertEqual(response["node_id"], SERVER_NODE_ID)
+        self.assertEqual(len(response["node_id"]), 40)
 
     def test_unknown_type_returns_error(self):
         self.server.datagram_received(b'{"type":"HELLO"}', self.client)
