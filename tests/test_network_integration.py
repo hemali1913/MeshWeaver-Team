@@ -3,7 +3,7 @@ import asyncio
 import json
 import unittest
 
-from network.network_server import UDPServer, start_server
+from network.network_server import UDPServer, SERVER_NODE_ID, start_server
 
 
 class TestClientProtocol(asyncio.DatagramProtocol):
