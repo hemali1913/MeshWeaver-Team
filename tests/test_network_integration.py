@@ -63,9 +63,8 @@ class UDPIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 )
 
                 self.assertEqual(response["type"], "PONG")
-                self.assertEqual(
-                    response["node_id"], "meshweaver-server"
-                )
+                self.assertEqual(response["node_id"], SERVER_NODE_ID)
+                self.assertEqual(len(response["node_id"]), 40)
                 self.assertEqual(response["status"], "success")
 
             finally:
