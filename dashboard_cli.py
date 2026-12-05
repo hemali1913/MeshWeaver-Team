@@ -1,7 +1,7 @@
 
 """
 MeshWeaver - Week 4
-Zero-Dependency P2P Async Task Broker
+P2P Async Task Broker (cloudpickle serializer dependency)
 CLI Dashboard
 
 Team:
@@ -74,6 +74,7 @@ def show_overview():
     print("Routing      :", "DHT and CPU-based task routing")
     print("Reliability  :", "Task retry and cluster failover")
     print("Dashboard    :", "Python Standard Library")
+    print("Serializer   :", "cloudpickle dependency")
     print("------------------------------------------------")
 
 
