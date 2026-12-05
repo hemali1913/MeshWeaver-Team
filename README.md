@@ -7,7 +7,6 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)](https://www.python.org/)
 [![Networking](https://img.shields.io/badge/Networking-UDP-informational)](https://docs.python.org/3/library/asyncio.html)
 [![Async](https://img.shields.io/badge/Asyncio-Enabled-success)](https://docs.python.org/3/library/asyncio.html)
-[![License](https://img.shields.io/badge/License-Add%20project%20license-lightgrey)](#license)
 
 > **Project note:** The repository is a learning/prototype implementation. Some components simulate cluster behaviour locally; it is not yet a production-ready distributed broker. The task serializer uses `cloudpickle`, so the project is not strictly zero-dependency.
 
@@ -332,6 +331,10 @@ The suite includes networking, heartbeat, TLS, task queue, retry, serialization,
 - Expand DHT routing and peer discovery toward a complete Kademlia implementation.
 - Add CI automation for tests, linting, and type checks.
 - Add deployment configuration and operational monitoring.
+
+## License
+
+No license has been selected for this repository yet. Please add a license file before redistributing the project as open-source software.
 
 ## Acknowledgements
 
