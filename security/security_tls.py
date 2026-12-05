@@ -30,6 +30,8 @@ def create_server_context(
     require_client_cert=False
 ):
     """Create a TLS server context with optional client certificate checks."""
+    if not isinstance(require_client_cert, bool):
+        raise ValueError("Client certificate option must be a Boolean.")
     if not certfile or not keyfile:
         raise ValueError("Server certificate and private key are required.")
 
