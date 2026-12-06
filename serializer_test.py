@@ -79,3 +79,13 @@ data = serialize_task(say_hello)
 fn, args, kwargs = deserialize_task(data)
 
 print("No Arguments Test:", fn(*args, **kwargs) == "Hello")
+
+# Additional Test 3: Invalid Data Test
+print("\nInvalid Data Test:")
+
+try:
+    deserialize_task(b"invalid data")
+    print("FAIL: Invalid data was accepted")
+except Exception as e:
+    print("PASS: Invalid data rejected")
+    print("Error type:", type(e).__name__)
