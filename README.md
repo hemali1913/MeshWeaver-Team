@@ -96,6 +96,8 @@ The current networking examples are configured for localhost by default. They ca
 ```text
 MeshWeaver-Team/
 ├── dashboard_cli.py
+├── meshweaver_cli.py
+├── FINAL_VALIDATION.md
 ├── dht_node.py
 ├── node_discovery.py
 ├── routing_table.py
@@ -130,6 +132,7 @@ MeshWeaver-Team/
 │   ├── test_security_tls.py
 │   ├── test_security_tls_certificates.py
 │   └── test_security_tls_validation.py
+│   ├── test_security_tls_options.py
 ├── test_cluster_failover.py
 ├── test_cluster_shutdown.py
 ├── test_gossip_protocol.py
@@ -278,6 +281,14 @@ python dashboard_cli.py
 
 Dashboard options include project overview, team information, module checks, and a CPU-based routing demonstration.
 
+### Run the local cluster and failover demonstration
+
+```bash
+python meshweaver_cli.py
+```
+
+This command demonstrates local task-queue execution, stale-peer detection, task rerouting, and cluster metrics. It is an in-process simulation, not remote multi-machine task execution.
+
 ### Run the DHT mesh audit
 
 ```bash
@@ -310,7 +321,7 @@ For verbose output:
 python -m pytest -v
 ```
 
-The suite includes networking, heartbeat, TLS, task queue, retry, serialization, gossip, rerouting, and failover tests.
+The suite includes networking, heartbeat, TLS, task queue, retry, serialization, gossip, rerouting, and failover tests. The `FINAL_VALIDATION.md` file contains the project validation checklist and known limitations.
 
 **Important:** Test results should be recorded only after the commands have actually been run in the final integrated environment.
 
