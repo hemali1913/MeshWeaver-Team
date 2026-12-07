@@ -49,7 +49,7 @@ def create_test_router():
     return router
 
 
-def test_cpu_based_assignment():
+def audit_cpu_based_assignment():
     """
     Verify that the TaskRouter selects the online node
     with the lowest CPU load.
@@ -86,7 +86,7 @@ def test_cpu_based_assignment():
         return False
 
 
-def test_task_assignment():
+def audit_task_assignment():
     """
     Verify that a task is assigned to the selected
     lowest-CPU online node.
@@ -119,7 +119,7 @@ def test_task_assignment():
         return False
 
 
-def test_task_assignment_verification():
+def audit_task_assignment_verification():
     """
     Verify that an assigned task can be checked using
     its task ID.
@@ -153,7 +153,7 @@ def test_task_assignment_verification():
         return False
 
 
-def test_duplicate_task_assignment():
+def audit_duplicate_task_assignment():
     """
     Verify that the same task cannot be assigned twice.
     """
@@ -184,7 +184,7 @@ def test_duplicate_task_assignment():
         return False
 
 
-def test_offline_node_handling():
+def audit_offline_node_handling():
     """
     Verify that an offline node is not selected
     for task assignment.
@@ -228,11 +228,11 @@ def run_audit():
 
     results = []
 
-    results.append(test_cpu_based_assignment())
-    results.append(test_task_assignment())
-    results.append(test_task_assignment_verification())
-    results.append(test_duplicate_task_assignment())
-    results.append(test_offline_node_handling())
+    results.append(audit_cpu_based_assignment())
+    results.append(audit_task_assignment())
+    results.append(audit_task_assignment_verification())
+    results.append(audit_duplicate_task_assignment())
+    results.append(audit_offline_node_handling())
 
     passed = results.count(True)
     total = len(results)
