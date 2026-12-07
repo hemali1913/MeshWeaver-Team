@@ -7,6 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)](https://www.python.org/)
 [![Networking](https://img.shields.io/badge/Networking-UDP-informational)](https://docs.python.org/3/library/asyncio.html)
 [![Async](https://img.shields.io/badge/Asyncio-Enabled-success)](https://docs.python.org/3/library/asyncio.html)
+[![CI](https://github.com/hemali1913/MeshWeaver-Team/actions/workflows/ci.yml/badge.svg)](https://github.com/hemali1913/MeshWeaver-Team/actions/workflows/ci.yml)
 
 > **Project note:** The repository is a learning/prototype implementation. Some components simulate cluster behaviour locally; it is not yet a production-ready distributed broker. The task serializer uses `cloudpickle`, so the project is not strictly zero-dependency.
 
@@ -95,6 +96,7 @@ The current networking examples are configured for localhost by default. They ca
 
 ```text
 MeshWeaver-Team/
+├── .github/workflows/ci.yml
 ├── dashboard_cli.py
 ├── meshweaver_cli.py
 ├── FINAL_VALIDATION.md
@@ -133,6 +135,7 @@ MeshWeaver-Team/
 │   ├── test_security_tls_certificates.py
 │   ├── test_security_tls_validation.py
 │   ├── test_security_tls_options.py
+│   ├── test_task_router_audit.py
 │   └── __init__.py
 ├── test_cluster_failover.py
 ├── test_cluster_shutdown.py
@@ -322,7 +325,7 @@ For verbose output:
 python -m pytest -v
 ```
 
-The suite includes networking, heartbeat, TLS, task queue, retry, serialization, gossip, rerouting, and failover tests. The `FINAL_VALIDATION.md` file contains the project validation checklist and known limitations.
+The suite includes networking, heartbeat, TLS, task queue, retry, serialization, gossip, rerouting, failover, and task-router audit tests. GitHub Actions automatically runs syntax compilation and the pytest suite on Python 3.11 and 3.12 for pushes and pull requests to `main`. The `FINAL_VALIDATION.md` file contains the project validation checklist and known limitations.
 
 **Important:** Test results should be recorded only after the commands have actually been run in the final integrated environment.
 
