@@ -131,8 +131,9 @@ MeshWeaver-Team/
 │   ├── test_heartbeat_monitor.py
 │   ├── test_security_tls.py
 │   ├── test_security_tls_certificates.py
-│   └── test_security_tls_validation.py
+│   ├── test_security_tls_validation.py
 │   ├── test_security_tls_options.py
+│   └── __init__.py
 ├── test_cluster_failover.py
 ├── test_cluster_shutdown.py
 ├── test_gossip_protocol.py
