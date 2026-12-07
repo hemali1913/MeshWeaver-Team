@@ -6,7 +6,7 @@ import unittest
 from network.network_server import UDPServer, SERVER_NODE_ID, start_server
 
 
-class TestClientProtocol(asyncio.DatagramProtocol):
+class ClientProtocol(asyncio.DatagramProtocol):
     """Temporary UDP client for integration testing."""
 
     def __init__(self, loop):
@@ -41,7 +41,7 @@ class UDPIntegrationTests(unittest.IsolatedAsyncioTestCase):
             # Create a separate UDP client.
             client_transport, client_protocol = (
                 await loop.create_datagram_endpoint(
-                    lambda: TestClientProtocol(loop),
+                    lambda: ClientProtocol(loop),
                     local_addr=("127.0.0.1", 0),
                 )
             )
