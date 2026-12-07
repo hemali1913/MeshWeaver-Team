@@ -33,6 +33,9 @@ def create_server_context(
     if not certfile or not keyfile:
         raise ValueError("Server certificate and private key are required.")
 
+    if type(require_client_cert) is not bool:
+        raise ValueError("require_client_cert must be a boolean value.")
+
     if require_client_cert and not cafile:
         raise ValueError(
             "A CA certificate file is required for client verification."
