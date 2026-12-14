@@ -1,102 +1,151 @@
 # MeshWeaver
 
-### Peer-to-Peer (P2P) Asynchronous Task Broker
+### Peer-to-Peer (P2P) Asynchronous Task Broker — Python Prototype
 
-**A collaborative Python project for peer discovery, task routing, queue management, and failure-handling experiments.**
+MeshWeaver is a collaborative Python project that explores how peer nodes can discover one another, exchange lightweight control messages, route tasks using recorded CPU-load information, execute queued work, and demonstrate recovery behaviour when a peer becomes unavailable.
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)](https://www.python.org/)
-[![Networking](https://img.shields.io/badge/Networking-UDP-informational)](https://docs.python.org/3/library/asyncio.html)
-[![Async](https://img.shields.io/badge/Asyncio-Enabled-success)](https://docs.python.org/3/library/asyncio.html)
+The repository combines UDP networking, DHT-style node identifiers and XOR distance, routing tables, task queues, serialization, heartbeat monitoring, gossip-style telemetry, local failover demonstrations, TLS helpers for TCP connections, command-line tools, and automated tests.
+
+[![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-blue?logo=python)](https://www.python.org/)
+[![Asyncio](https://img.shields.io/badge/Networking-asyncio%20%2B%20UDP-informational)](https://docs.python.org/3/library/asyncio.html)
+[![Tests](https://img.shields.io/badge/Tests-pytest-blue)](https://pytest.org/)
 [![CI](https://github.com/hemali1913/MeshWeaver-Team/actions/workflows/ci.yml/badge.svg)](https://github.com/hemali1913/MeshWeaver-Team/actions/workflows/ci.yml)
 
-> **Project note:** The repository is a learning/prototype implementation. Some components simulate cluster behaviour locally; it is not yet a production-ready distributed broker. The task serializer uses `cloudpickle`, so the project is not strictly zero-dependency.
+> **Project scope:** This is an educational prototype, not a production-ready distributed task broker. Some peer, gossip, CPU-routing, and failover behaviour is simulated locally. The task serializer uses `cloudpickle`, so the project is not zero-dependency.
 
 ---
 
 ## Contents
 
-- [Overview](#overview)
-- [Core Features](#core-features)
-- [Architecture](#architecture)
-- [Technology Stack](#technology-stack)
-- [Repository Structure](#repository-structure)
-- [Team and Contributions](#team-and-contributions)
-- [Getting Started](#getting-started)
-- [Running the Project](#running-the-project)
-- [Testing](#testing)
-- [Implementation Notes and Limitations](#implementation-notes-and-limitations)
-- [Future Improvements](#future-improvements)
+- [1. Project at a glance](#1-project-at-a-glance)
+- [2. Problem and objectives](#2-problem-and-objectives)
+- [3. Features and modules](#3-features-and-modules)
+- [4. Architecture and workflow](#4-architecture-and-workflow)
+- [5. Technology stack](#5-technology-stack)
+- [6. Repository structure](#6-repository-structure)
+- [7. Setup and installation](#7-setup-and-installation)
+- [8. Run the project](#8-run-the-project)
+- [9. Testing and validation](#9-testing-and-validation)
+- [10. Team and contributions](#10-team-and-contributions)
+- [11. Design notes and limitations](#11-design-notes-and-limitations)
+- [12. Future improvements](#12-future-improvements)
 
-## Overview
+## 1. Project at a glance
 
-MeshWeaver explores how nodes in a peer-to-peer network can discover one another, track node information, distribute tasks, and respond to failures.
-
-The project brings together networking, DHT-style node identification, CPU-aware task assignment, task serialization, queue processing, heartbeat monitoring, and audit/testing utilities.
-
-The current networking examples are configured for localhost by default. They can be adapted for LAN experiments by configuring the server address and firewall appropriately.
-
-## Core Features
-
-| Component | Purpose |
+| Item | Details |
 |---|---|
-| UDP networking | Exchange JSON control messages between nodes |
-| PING/PONG | Check basic server reachability |
-| JOIN discovery | Request bootstrap-node information |
-| DHT node | Generate 160-bit node identifiers and calculate XOR distance |
-| Routing table | Store and manage known node records |
-| CPU-aware task router | Select an online node with the lowest recorded CPU load |
-| Task queue | Queue, execute, track, and retry callable tasks |
-| Task serialization | Convert task payloads to bytes and restore them |
-| Heartbeat monitor | Check peer availability through UDP PING/PONG |
-| Gossip telemetry | Maintain a local peer registry and simulated heartbeat telemetry |
-| Cluster failover | Demonstrate fallback selection and local queue hand-off |
-| TLS helpers | Provide verified TLS helpers for TCP connections |
-| CLI dashboard | Show project information, module availability, and a routing demo |
-| Audit utilities | Check DHT nodes, task routing, and serializer compatibility |
+| Project name | MeshWeaver |
+| Project type | Peer-to-peer asynchronous task-broker prototype |
+| Language | Python |
+| Networking | UDP with `asyncio` |
+| Task processing | Queue, worker, execution status, and retry logic |
+| Node model | DHT-style node IDs and XOR distance |
+| Scheduling | CPU-load-aware selection using recorded values |
+| Reliability demo | Heartbeat/gossip data and local failover simulation |
+| Security helpers | TLS context helpers for TCP |
+| Tests | pytest and Python's standard test utilities |
+| Entry points | `dashboard_cli.py`, `meshweaver_cli.py` |
 
-## Architecture
+## 2. Problem and objectives
+
+In a distributed computing environment, work may need to be shared across multiple nodes. A system must be able to identify peers, exchange messages, keep track of node information, decide where work should be assigned, and respond when a selected peer is unavailable.
+
+MeshWeaver is a learning implementation that brings these concepts together in one Python repository.
+
+**Main objectives**
+
+1. Explore asynchronous communication between nodes using UDP.
+2. Represent nodes with identifiers and calculate XOR distance.
+3. Maintain node records in a routing table.
+4. Select an eligible node using recorded CPU-load values.
+5. Queue and execute Python tasks while tracking their status.
+6. Serialize task callables and arguments for controlled local transfer.
+7. Monitor peer availability and demonstrate task rerouting.
+8. Provide command-line demonstrations, audit utilities, documentation, and automated tests.
+
+## 3. Features and modules
+
+| Feature | Main files | What it does |
+|---|---|---|
+| UDP server and client | `network/network_server.py`, `network/network_client.py` | Exchanges JSON control messages over UDP |
+| PING/PONG | `network/` | Checks whether the local UDP server responds |
+| JOIN discovery | `network/network_server.py`, `node_discovery.py` | Demonstrates bootstrap-node information exchange |
+| DHT-style node | `dht_node.py` | Creates node IDs and calculates XOR distance |
+| Routing table | `routing_table.py` | Stores and looks up known node records |
+| CPU-aware task routing | `task_router.py` | Selects an online node using recorded CPU-load values |
+| Task queue | `task_queue.py` | Enqueues, executes, tracks, and retries tasks |
+| Task serialization | `task_serializer.py` | Serializes task callables and arguments with cloudpickle |
+| Task rerouting | `reroute_task.py` | Selects an alternate peer for a task |
+| Heartbeat monitoring | `routing/heartbeat_monitor.py` | Checks peer reachability using heartbeat messages |
+| Gossip-style telemetry | `gossip_protocol.py` | Maintains local peer information and heartbeat-style telemetry |
+| Cluster failover | `cluster_failover.py` | Demonstrates stale-peer handling and local queue hand-off |
+| TLS helpers | `security/security_tls.py` | Provides TLS context helpers for TCP connections |
+| DHT audit | `discovery/mesh_audit.py` | Checks node IDs and XOR-distance properties |
+| Execution and compatibility audits | `routing/`, `serializer_test.py` | Exercises task routing and serialization behaviour |
+| CLI dashboard | `dashboard_cli.py` | Shows project information, module availability, and a routing demo |
+| Cluster CLI | `meshweaver_cli.py` | Runs a local task-processing and failover demonstration |
+
+## 4. Architecture and workflow
+
+### High-level architecture
 
 ```text
-                  MeshWeaver
-                      |
-       +--------------+--------------+
-       |              |              |
-   Networking       DHT          Task System
-       |              |              |
-   UDP Client     DHT Node       Task Router
-   UDP Server     Node Discovery Task Queue
-   PING/PONG      Routing Table   Serializer
-   JOIN                           Retry
-       |                           |
-       +-------------+-------------+
-                     |
-             Monitoring & Reliability
-                     |
-             Heartbeat Monitor
-             Gossip Telemetry
-             Cluster Failover
-             TLS-over-TCP Helpers
-                     |
-               Audit & Dashboard
+                         MESHWEAVER
+                             |
+          +------------------+------------------+
+          |                  |                  |
+      Networking         Node layer         Task system
+          |                  |                  |
+      UDP client          DHT node           Task router
+      UDP server          Node discovery     Task queue
+      PING / PONG         Routing table      Serializer
+      JOIN messages       XOR distance       Retry handling
+          |                  |                  |
+          +------------------+------------------+
+                             |
+                  Monitoring and reliability
+                             |
+                  Heartbeat / Gossip telemetry
+                  Local cluster failover demo
+                             |
+                   Security and validation
+                             |
+                    TLS helpers for TCP
+                    Audit scripts and tests
+                    CLI dashboard
 ```
 
-## Technology Stack
+### Typical task workflow
 
-- **Python** — core implementation
-- **asyncio** — asynchronous UDP/TCP networking
-- **socket** — UDP discovery and local socket tests
-- **JSON** — control-message encoding
-- **threading / queue** — task worker and queue processing
-- **cloudpickle** — serializing Python callables and arguments
-- **ssl** — TLS context and secure TCP helper functions
-- **pytest / unittest** — automated testing
-- **Git and GitHub** — team collaboration and version control
+1. A node is represented by its node ID and network details.
+2. The routing table stores known node records.
+3. The task router considers registered nodes and their recorded online status and CPU-load values.
+4. A task is serialized and placed into a task queue.
+5. A worker retrieves the task, deserializes it, executes it, and updates its status.
+6. If a task fails, retry logic can re-queue it within the configured retry limit.
+7. The local failover demonstration marks a peer stale and selects another eligible peer for a queue hand-off.
 
-## Repository Structure
+**Important:** The current failover demonstration transfers work between in-process queues. It does not prove remote task execution across independent machines.
+
+## 5. Technology stack
+
+- **Python** — application and module implementation.
+- **asyncio** — asynchronous UDP networking.
+- **socket / UDP** — datagram communication and discovery experiments.
+- **JSON** — network control-message format.
+- **threading and queue** — task worker and queue management.
+- **cloudpickle** — serialization of Python callables and arguments.
+- **ssl** — TLS context helpers for TCP.
+- **pytest** — automated test execution.
+- **Git and GitHub** — team collaboration, version control, and CI.
+
+## 6. Repository structure
 
 ```text
 MeshWeaver-Team/
-├── .github/workflows/ci.yml
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── dashboard_cli.py
 ├── meshweaver_cli.py
 ├── FINAL_VALIDATION.md
@@ -109,13 +158,17 @@ MeshWeaver-Team/
 ├── reroute_task.py
 ├── gossip_protocol.py
 ├── cluster_failover.py
+├── serializer_test.py
 ├── requirements.txt
 ├── requirements-dev.txt
+├── discovery/
+│   └── mesh_audit.py
 ├── network/
 │   ├── __init__.py
 │   ├── network_client.py
 │   ├── network_server.py
-│   └── network_test_client.py
+│   ├── network_test_client.py
+│   └── network_extended_audit.py
 ├── routing/
 │   ├── __init__.py
 │   ├── heartbeat_monitor.py
@@ -124,19 +177,16 @@ MeshWeaver-Team/
 ├── security/
 │   ├── __init__.py
 │   └── security_tls.py
-├── discovery/
-│   └── mesh_audit.py
 ├── tests/
-│   ├── test_network_client.py
-│   ├── test_network_server.py
-│   ├── test_network_integration.py
 │   ├── test_heartbeat_monitor.py
+│   ├── test_network_client.py
+│   ├── test_network_integration.py
+│   ├── test_network_server.py
 │   ├── test_security_tls.py
 │   ├── test_security_tls_certificates.py
-│   ├── test_security_tls_validation.py
 │   ├── test_security_tls_options.py
-│   ├── test_task_router_audit.py
-│   └── __init__.py
+│   ├── test_security_tls_validation.py
+│   └── test_task_router_audit.py
 ├── test_cluster_failover.py
 ├── test_cluster_shutdown.py
 ├── test_gossip_protocol.py
@@ -149,75 +199,26 @@ MeshWeaver-Team/
 ├── test_task_serializer_advanced.py
 └── docs/
     ├── security_tls.md
-    └── week1_server_documentation.md
+    ├── week1_server_documentation.md
+    └── weekly_audit_reports.md
 ```
 
-## Team and Contributions
+## 7. Setup and installation
 
-This project was developed collaboratively. Each member maintained their own development branch, and the final integration brings the team modules together.
+### Prerequisites
 
-### 1. Hemali Kachhad — Team Lead / Project Lead
-
-**Focus: DHT, Node Discovery, Task Routing, and CLI Integration**
-
-- Coordinated the team's project work and integration activities.
-- Developed the DHT node structure and 160-bit node IDs.
-- Implemented XOR-distance calculation.
-- Developed the routing table and UDP-based node discovery flow.
-- Implemented CPU-load-based task assignment and online/offline node handling.
-- Built the Week 4 command-line dashboard.
-- Prepared routing and discovery testing notes.
-
-### 2. Stuti — Task Queue and Failover
-
-**Focus: Task Execution, Serialization, Gossip, and Cluster Failover**
-
-- Developed the task queue manager.
-- Implemented task serialization and deserialization.
-- Added task status tracking and retry handling.
-- Developed task rerouting logic.
-- Implemented gossip-style peer telemetry.
-- Developed the cluster failover orchestrator.
-- Added tests for queue processing, retries, serialization, gossip, rerouting, and failover.
-
-### 3. Priyanka — Networking and Security
-
-**Focus: UDP Networking, Heartbeat Monitoring, and TLS Helpers**
-
-- Contributed to the UDP client and server implementation.
-- Added message validation and communication tests.
-- Developed the UDP heartbeat monitor.
-- Implemented TLS client and server context helpers for TCP connections.
-- Added TLS documentation and security validation tests.
-- Documented the UDP client-server message flow.
-
-### 4. Babu Reddy — Testing and Auditing
-
-**Focus: Mesh Auditing, Execution Tests, and Compatibility Checks**
-
-- Developed the DHT mesh audit utility.
-- Prepared task-router execution and assignment audit scenarios.
-- Added a UDP test client.
-- Prepared serializer transfer and execution testing.
-- Developed serializer/reroute compatibility audit tooling.
-- Contributed test documentation and integration checks.
-
-## Getting Started
-
-### Requirements
-
-- Python 3.10 or newer
+- Python 3.11 or 3.12 (the configured CI matrix)
 - pip
 - Git
 
-### 1. Clone the repository
+### Step 1 — Clone the repository
 
 ```bash
 git clone https://github.com/hemali1913/MeshWeaver-Team.git
 cd MeshWeaver-Team
 ```
 
-### 2. Create and activate a virtual environment
+### Step 2 — Create a virtual environment
 
 **Windows PowerShell**
 
@@ -233,43 +234,47 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+### Step 3 — Install dependencies
 
-Install runtime dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Install test/development dependencies:
+Runtime dependency:
 
 ```bash
-pip install -r requirements-dev.txt
+python -m pip install -r requirements.txt
 ```
 
-## Running the Project
+Test dependency:
 
-Run each command from the repository root.
+```bash
+python -m pip install -r requirements-dev.txt
+```
 
-### Start the UDP server
+The development requirements file includes the runtime requirements and pytest.
 
-Terminal 1:
+## 8. Run the project
+
+Run commands from the repository root.
+
+### A. Start the UDP server
+
+Open Terminal 1:
 
 ```bash
 python -m network.network_server
 ```
 
-### Start the UDP client
+The default server address is `127.0.0.1:5000`. You can override it with `MESHWEAVER_SERVER_IP` and `MESHWEAVER_SERVER_PORT`.
 
-Terminal 2:
+### B. Start the UDP client
+
+Open Terminal 2:
 
 ```bash
 python -m network.network_client
 ```
 
-The client sends a PING message and waits for a PONG response.
+The client sends a PING message and expects a PONG response.
 
-### Run node discovery
+### C. Run node discovery
 
 With the UDP server running:
 
@@ -277,86 +282,136 @@ With the UDP server running:
 python node_discovery.py
 ```
 
-### Open the CLI dashboard
+### D. Open the project dashboard
 
 ```bash
 python dashboard_cli.py
 ```
 
-Dashboard options include project overview, team information, module checks, and a CPU-based routing demonstration.
+The dashboard provides a project overview, team information, module availability checks, and a CPU-based task-routing demonstration.
 
-### Run the local cluster and failover demonstration
+### E. Run the local cluster/failover demonstration
 
 ```bash
 python meshweaver_cli.py
 ```
 
-This command demonstrates local task-queue execution, stale-peer detection, task rerouting, and cluster metrics. It is an in-process simulation, not remote multi-machine task execution.
+This runs a local task queue, simulates a stale peer, demonstrates rerouting, and prints cluster metrics. It is a local simulation rather than a multi-machine deployment.
 
-### Run the DHT mesh audit
+To skip the simulated failover:
 
 ```bash
-python discovery/mesh_audit.py
+python meshweaver_cli.py --no-failover
 ```
 
-### Run the task-router audit
+### F. Run audit utilities
 
 ```bash
+python -m discovery.mesh_audit
 python routing/mesh_execution_test.py
+python routing/serializer_reroute_compatibility_audit.py
+python serializer_test.py
 ```
 
-### Run the serializer compatibility audit
+For the extended UDP audit, first start the UDP server in another terminal, then run:
 
 ```bash
-python routing/serializer_reroute_compatibility_audit.py
+python -m network.network_extended_audit
 ```
 
-## Testing
+## 9. Testing and validation
 
-Run the automated test suite from the repository root:
+Run the complete automated test suite:
 
 ```bash
 python -m pytest -q
 ```
 
-For verbose output:
+For detailed test names:
 
 ```bash
 python -m pytest -v
 ```
 
-The suite includes networking, heartbeat, TLS, task queue, retry, serialization, gossip, rerouting, failover, and task-router audit tests. GitHub Actions automatically runs syntax compilation and the pytest suite on Python 3.11 and 3.12 for pushes and pull requests to `main`. The `FINAL_VALIDATION.md` file contains the project validation checklist and known limitations.
+Compile Python files:
 
-**Important:** Test results should be recorded only after the commands have actually been run in the final integrated environment.
+```bash
+python -m compileall -q .
+```
 
-## Implementation Notes and Limitations
+### Continuous integration
 
-- **Dependency:** `task_serializer.py` uses `cloudpickle`; install it through `requirements.txt`.
-- **Serialization security:** Never deserialize untrusted task payloads. Pickle-based formats can execute code during deserialization.
-- **UDP security:** The TLS helpers protect TCP streams only. They do not encrypt the existing UDP messages; DTLS or another secure UDP protocol would be needed for that.
-- **Gossip behaviour:** The current gossip module simulates heartbeat dispatch and local peer telemetry; it is not a full network-wide gossip transport.
-- **Failover behaviour:** The current orchestrator demonstrates peer selection and queue hand-off in local process memory. It does not yet transmit and execute tasks on a remote machine.
-- **CPU metrics:** CPU loads are recorded by the task router; automatic live CPU sampling is not wired into the router.
-- **DHT scope:** The project implements node IDs, XOR distance, routing-table storage, and a bootstrap JOIN flow. It is a DHT-style prototype, not a complete production Kademlia implementation.
-- **TLS scope:** Certificate and key files must be supplied by the operator. Do not commit private keys or production certificates.
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs on pushes and pull requests targeting `main`. It installs the project and development dependencies, compiles the Python files, and runs pytest on Python 3.11 and 3.12.
 
-## Future Improvements
+[View workflow runs](https://github.com/hemali1913/MeshWeaver-Team/actions)
 
-- Implement real authenticated peer-to-peer gossip over the network.
-- Add remote task transport and execution between independent worker processes.
+Historical weekly audit notes are collected in [docs/weekly_audit_reports.md](docs/weekly_audit_reports.md). Those reports describe the checks recorded at the time; always use the latest Actions run and a fresh local test run as the source of truth for the current repository state.
+
+## 10. Team and contributions
+
+The project was developed collaboratively, with members working on separate branches and contributing modules, tests, documentation, and integration work.
+
+### Hemali Kachhad — Team Lead and Integration
+
+- Coordinated team tasks and repository integration.
+- Worked on DHT node representation and XOR-distance logic.
+- Contributed node discovery and routing-table implementation.
+- Developed CPU-aware task-routing behaviour and related checks.
+- Integrated project modules and prepared the command-line dashboard.
+- Maintained the main branch, project documentation, and final integration.
+
+### Stuti — Task Queue and Cluster Workflow
+
+- Contributed task queue and worker execution functionality.
+- Worked on task serialization and deserialization.
+- Added task status tracking and retry behaviour.
+- Contributed rerouting, gossip-style telemetry, and cluster failover modules.
+- Added tests for queue processing, retries, serialization, gossip, rerouting, and failover.
+
+### Priyanka — Networking and Security
+
+- Contributed UDP client/server networking.
+- Worked on message validation and network communication tests.
+- Contributed heartbeat monitoring.
+- Added TLS helpers for TCP connections.
+- Prepared security documentation and TLS validation tests.
+
+### Babu Reddy — Testing and Auditing
+
+- Contributed mesh and task-router audit utilities.
+- Prepared UDP network test and extended audit scripts.
+- Worked on serializer and reroute compatibility checks.
+- Prepared weekly testing and final audit reports.
+
+## 11. Design notes and limitations
+
+1. **Prototype status:** MeshWeaver is a learning project and is not production-ready.
+2. **Serialization safety:** Never deserialize task payloads from untrusted sources. Pickle-based serialization formats can execute code during deserialization.
+3. **UDP security:** TLS helpers protect TCP connections only. They do not encrypt UDP messages. A secure UDP design would need DTLS or another suitable protocol.
+4. **Failover scope:** The current cluster orchestrator demonstrates stale-peer selection and queue hand-off in local process memory. It does not implement complete remote worker execution.
+5. **Gossip scope:** The current gossip module maintains local peer telemetry/simulation; it is not a complete network-wide gossip protocol.
+6. **CPU metrics:** The router uses CPU-load values supplied to it. Automatic live CPU and memory monitoring is not fully integrated.
+7. **DHT scope:** Node IDs, XOR distance, routing-table storage, and a bootstrap JOIN flow are implemented as a DHT-style prototype, not a complete Kademlia implementation.
+8. **TLS configuration:** Real certificate and key files must be supplied for TLS use. Never commit private keys or production credentials.
+9. **Network defaults:** UDP examples use localhost by default. Multi-machine testing requires explicit network configuration and firewall rules.
+
+## 12. Future improvements
+
+- Implement authenticated peer discovery and network-wide gossip.
+- Add real remote task transport and execution across independent worker processes.
 - Connect live CPU and memory metrics to task scheduling.
-- Add secure UDP transport using DTLS or an equivalent protocol.
-- Expand DHT routing and peer discovery toward a complete Kademlia implementation.
-- Add CI automation for tests, linting, and type checks.
-- Add deployment configuration and operational monitoring.
+- Add secure UDP transport using DTLS or an equivalent design.
+- Extend the DHT routing and lookup workflow toward a complete Kademlia implementation.
+- Expand CI with linting, type checks, coverage, and platform testing.
+- Add deployment configuration, structured logs, and operational monitoring.
 
 ## License
 
-No license has been selected for this repository yet. Please add a license file before redistributing the project as open-source software.
+No license has been selected in this repository. Add a license before redistributing the project as open-source software.
 
 ## Acknowledgements
 
-Built through teamwork, weekly development, testing, and integration by **Hemali Kachhad, Stuti, Priyanka, and Babu Reddy**.
+Developed collaboratively by **Hemali Kachhad, Stuti, Priyanka, and Babu Reddy** through weekly implementation, testing, documentation, and integration.
 
 **Project Lead:** Hemali Kachhad
 
