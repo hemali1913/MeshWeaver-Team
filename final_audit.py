@@ -26,7 +26,7 @@ def record(name: str, passed: bool, output: str = "") -> None:
         print(output.rstrip())
 
 
-def run_command(name: str, command: list[str], timeout: int = 180) -> subprocess.CompletedProcess[str] | None:
+def run_command(\n    name: str,\n    command: list[str],\n    timeout: int = 180,\n    required_output: tuple[str, ...] = (),\n    forbidden_output: tuple[str, ...] = (),\n) -> subprocess.CompletedProcess[str] | None:
     print(f"\n--- {name} ---")
     try:
         result = subprocess.run(
